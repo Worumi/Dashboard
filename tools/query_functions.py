@@ -18,25 +18,25 @@ def process_data(data_path: str):
     data["TotalSales"] = data["Quantity"] * data["UnitPrice"]
     data.to_csv("data_processed/Online Retail.csv")
 
-
-def get_sales_per_period(data: pd.DataFrame, start_date: str, end_date: str, period: str = "day", country: str = "General") -> pd.DataFrame:
-    """
-    Get the sales per a specific period (day, month, or year) within a given date range.
-
-    Args:
-        data (pd.DataFrame): The processed data.
-        start_date (str): Start date in 'YYYY-MM-DD' format.
-        end_date (str): End date in 'YYYY-MM-DD' format.
-        period (str): The time period to group the sales by ('day', 'month', or 'year').
-
-    Returns:
-        pd.DataFrame: A DataFrame with the total sales per the specified period within the given date range.
-    """
+def get_filtered_data(data: pd.DataFrame, start_date: str, end_date: str, country: str = "General") -> pd.DataFrame:
     if country == "General":
         query = data.loc[(data["InvoiceDate"] >= start_date) & (data["InvoiceDate"] <= end_date)]
     else:
         query = data.loc[(data["InvoiceDate"] >= start_date) & (data["InvoiceDate"] <= end_date) & (data["Country"] == country)]
 
+    return query
+
+def get_sales_per_period(query: pd.DataFrame, period: str = "day") -> pd.DataFrame:
+    """
+    Get sales data per specified time period.
+
+    Args:
+        query (pd.DataFrame): The processed DataFrame to be queried.
+        period (str): Time period for which sales data needs to be calculated. Options are 'day', 'month', or 'year'.
+
+    Returns:
+        pd.DataFrame: Sales data grouped by the specified time period.
+    """
     if period == "day":
         
         sales_per_date = query.groupby(["Year", "Month", "Day"]).agg({"TotalSales": "sum"}).rename(columns={"TotalSales": "Total Sales"}).reset_index()
@@ -47,13 +47,17 @@ def get_sales_per_period(data: pd.DataFrame, start_date: str, end_date: str, per
     elif period == "year":
         sales_per_date = query.groupby(["Year"]).agg({"TotalSales": "sum"}).rename(columns={"TotalSales": "Total Sales"}).reset_index()
 
-    return sales_per_date, query
+    return sales_per_date
 
-def best_sellers(data: pd.DataFrame, start_date: str, end_date: str, country: str = "General"):
-    if country != "General":
-        query_best_sellers = data.loc[(data["Country"] == country) & (data["InvoiceDate"] >= start_date) & (data["InvoiceDate"] <= end_date)]
-        top_products = query_best_sellers.groupby(["StockCode"]).agg({"TotalSales": "sum"}).sort_values(by="TotalSales", ascending=False).rename(columns={"TotalSales": "Total Sales"}).reset_index().head(10)
-    else:
-        query_best_sellers = data.loc[(data["InvoiceDate"] >= start_date) & (data["InvoiceDate"] <= end_date)]
-        top_products = query_best_sellers.groupby(["StockCode"]).agg({"TotalSales": "sum"}).sort_values(by="TotalSales", ascending=False).rename(columns={"TotalSales": "Total Sales"}).reset_index().head(10)
-    return top_products
+def top_10(data: pd.DataFrame, field: str) -> pd.DataFrame:
+    """
+    Get the top selling products from the data.
+
+    Args:
+        data (pd.DataFrame): The processed DataFrame to be queried.
+
+    Returns:
+        pd.DataFrame: Data with top selling products sorted by total sales.
+    """
+    top_ten = data.groupby([field]).agg({"TotalSales": "sum"}).sort_values(by="TotalSales", ascending=False).rename(columns={"TotalSales": "Total Sales"}).reset_index().head(10)
+    return top_ten

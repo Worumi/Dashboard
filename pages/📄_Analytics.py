@@ -1,5 +1,5 @@
 import streamlit as st
-from tools.query_functions import get_sales_per_period, best_sellers
+from tools.query_functions import get_sales_per_period, top_10, get_filtered_data
 import pandas as pd
 
 
@@ -8,6 +8,7 @@ st.set_page_config(page_title="analytics",
                    )
 
 data = pd.read_csv("data_processed/Online Retail.csv")
+
 with st.sidebar:
     start_date = st.date_input("Start Date", value="2010-01-01")
     end_date = st.date_input("End Date", value="2012-02-28")
@@ -15,14 +16,18 @@ with st.sidebar:
     period = st.radio(label="Period", options=["Day", "Month", "Year"], horizontal=True)
     st.divider()
     general_or_country = st.radio(label="Sales", options=["General", "By Country"], horizontal=True)
-    
     country_selection = st.selectbox(label="Country", options=data["Country"].unique(), disabled=(general_or_country == "General"))
+
+    # Data Processing
+    query = get_filtered_data(data, start_date=str(start_date), end_date=str(end_date), country=(country_selection if general_or_country != "General" else "General"))
+    
+    sales_per_period = get_sales_per_period(data, period=period.lower())
+    top_10_products = top_10(query, "StockCode")
+    top_10_clients = top_10(query, "CustomerID")
+    top_10_Invoices = top_10(query, "InvoiceNo")
 
 with st.container():
     st.title("Sales Analytics")
-    sales_per_period = get_sales_per_period(data, start_date=str(start_date), end_date=str(end_date), period=period.lower(), country=(country_selection if general_or_country != "General" else "General"))[0]
-    query = get_sales_per_period(data, start_date=str(start_date), end_date=str(end_date), period=period.lower(), country=(country_selection if general_or_country != "General" else "General"))[1]
-    products = best_sellers(data, str(start_date), str(end_date), country=(country_selection if country_selection != "General" and general_or_country != "General" else "General"))
     
     with st.container(border=True, horizontal=True):
         with st.container():
@@ -37,6 +42,14 @@ with st.container():
             st.subheader("Sales per Period", text_alignment="center")
             st.dataframe(data=sales_per_period, hide_index=True, width=300)
         with st.container(horizontal_alignment="center"):
-            st.subheader("Best Sellers Top 10", text_alignment="center")
-            st.dataframe(data=products, hide_index=True, width=300)
+            st.subheader("Best Sellers", text_alignment="center")
+            st.dataframe(data=top_10_products, hide_index=True, width=300)
+    
+    with st.container(horizontal=True):
+        with st.container(horizontal_alignment="center"):
+            st.subheader("Highest Sales", text_alignment="center")
+            st.dataframe(data=top_10_Invoices, hide_index=True, width=300)
+        with st.container(horizontal_alignment="center"):
+            st.subheader("Best Clients", text_alignment="center")
+            st.dataframe(data=top_10_clients, hide_index=True, width=300)
     
