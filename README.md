@@ -27,6 +27,8 @@ This dashboard provides comprehensive analytics and visualization tools for anal
 
 To set up and run the project, follow these steps:
 
+0. Install Git LFS: https://git-lfs.com/ in order to pull the files correctly.
+
 1. **Clone the Repository**:
    ```bash
    git clone https://github.com/Worumi/Dashboard.git
@@ -34,10 +36,19 @@ To set up and run the project, follow these steps:
    ```
 
 2. **Install Dependencies**:
-   Ensure you have Python installed, then install the required packages using pip:
+   Ensure you have Python installed, then install the required packages 
+   
+   using uv (recommended):
+   ```bash
+   uv sync
+   ```
+   
+   using pip:
    ```bash
    pip install streamlit pandas plotly openpyxl
    ```
+
+
 
 3. **Process Data (if not already done)**:
    If your data is in an Excel file, process it to a CSV format using the `process_data` function from `query_functions.py`. This step is optional if the processed CSV already exists.
@@ -50,7 +61,7 @@ To set up and run the project, follow these steps:
 4. **Run the Dashboard**:
    Start the Streamlit app to launch the dashboard in your web browser:
    ```bash
-   streamlit run 🏠_Home.py
+   uv run streamlit run 🏠_Home.py
    ```
 
 ## Usage
