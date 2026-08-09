@@ -21,7 +21,7 @@ with st.sidebar:
     # Data Processing
     query = get_filtered_data(data, start_date=str(start_date), end_date=str(end_date), country=(country_selection if general_or_country != "General" else "General"))
     
-    sales_per_period = get_sales_per_period(data, period=period.lower())
+    sales_per_period = get_sales_per_period(query, period=period.lower())
     top_10_products = top_10(query, "StockCode")
     top_10_clients = top_10(query, "CustomerID")
     top_10_Invoices = top_10(query, "InvoiceNo")

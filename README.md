@@ -2,6 +2,8 @@
 
 This dashboard provides comprehensive analytics and visualization tools for analyzing sales data from an online retail store. Utilizing Streamlit, Pandas, Plotly, and custom query functions, users can gain insights into their sales trends, best-selling products, and overall performance.
 
+### Online demo: https://worumi-dashboard.streamlit.app/ ###
+
 ## Features
 
 - **Sales Analytics**:
